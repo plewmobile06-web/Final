@@ -123,7 +123,7 @@ export class PaperManager {
     for (const paper of this.papers) {
       const { drop, toHand } = paper.userData;
       if (drop) {
-        drop.t = Math.min(1, drop.t + dt * 2.5);
+        drop.t = Math.min(1, drop.t + dt * 4); // ร่อนลงพื้นใน 0.25 วิ (ให้ทันมือที่ก้มลงมาเร็ว)
         paper.position.lerpVectors(drop.from, drop.to, drop.t);
         paper.rotation.x = THREE.MathUtils.lerp(0, -Math.PI / 2, drop.t);
       }

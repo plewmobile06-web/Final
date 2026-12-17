@@ -14,7 +14,7 @@ const character = localStorage.getItem('selectedCharacter') === 'male' ? 'male' 
 const MODEL_PATH = `3D/${character}.vrm`;
 const ANIM_DIR = `3D/animations/${character}/`;
 const ANIMATIONS = ['Idle', 'Walking', 'Run', 'Jump', 'PickUp', 'Think'];
-const PICKUP_SPEED = 2; // เล่นท่าก้มเก็บกระดาษเร็วขึ้นกี่เท่า
+const PICKUP_SPEED = 3; // เล่นท่าก้มเก็บกระดาษเร็วขึ้นกี่เท่า
 
 const container = document.getElementById('scene-container');
 const status = document.getElementById('status');
