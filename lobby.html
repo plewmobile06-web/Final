@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เลือกตัวละคร</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- หน้าเตรียมตัวละคร / เลือกตัวละคร (Female / Male) -->
+  <main class="lobby">
+    <h1>เลือกตัวละคร</h1>
+    <div class="character-list">
+      <button class="btn-character" data-character="female">
+        <video src=".VDO/female.mp4" autoplay muted loop playsinline></video>
+        <span>Female</span>
+      </button>
+      <button class="btn-character" data-character="male">
+        <video src=".VDO/male.mp4" autoplay muted loop playsinline></video>
+        <span>Male</span>
+      </button>
+    </div>
+  </main>
+
+  <script type="module" src="js/navigation.js"></script>
+</body>
+</html>

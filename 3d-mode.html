@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Mode</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+        "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@2.1.0/lib/three-vrm.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- หน้าฉาก 3D และระบบควบคุมตัวละคร -->
+  <div id="scene-container"></div>
+  <div id="status" class="hud"></div>
+  <div id="lock-hint" class="lock-hint">คลิกที่ฉากหรือกดปุ่มใดก็ได้เพื่อเริ่มควบคุม</div>
+  <a href="index.html" class="hud hud-back">← เปลี่ยนตัวละคร</a>
+  <div id="score" class="hud hud-score">คะแนน 0</div>
+  <div id="topic-hud" class="hud hud-topic"></div>
+  <div id="pickup-hint" class="pickup-hint hidden">🖱️ คลิกซ้ายเพื่อเก็บกระดาษ</div>
+
+  <!-- หน้าต่างโจทย์: เปิดเมื่อเดินชนกระดาษ -->
+  <div id="quiz" class="quiz hidden">
+    <!-- ช่องว่างด้านซ้าย: มองทะลุเห็นตัวละคร 3D ที่กำลังทำท่าคิด -->
+    <div class="quiz-character"></div>
+    <div class="quiz-main">
+      <div class="quiz-question-box">
+        <div id="quiz-topic" class="quiz-topic"></div>
+        <div id="quiz-question" class="quiz-question"></div>
+        <div id="quiz-source" class="quiz-source"></div>
+      </div>
+      <form id="quiz-form" class="quiz-answer">
+        <input id="quiz-input" type="text" inputmode="decimal" placeholder="คำตอบ" autocomplete="off" aria-label="คำตอบ">
+        <button type="submit">ตอบ</button>
+      </form>
+      <div id="quiz-feedback" class="quiz-feedback"></div>
+      <button type="button" id="quiz-close" class="quiz-close">ปิด (Esc)</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/scene-3d.js"></script>
+</body>
+</html>

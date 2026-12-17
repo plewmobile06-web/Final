@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>หน้าหลัก</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="home">
+  <!-- หน้าหลักก่อนเริ่มเกม: วิดีโอตัวละครเต็มจอเป็นพื้นหลัง + เลือกเพศ / ชื่อเกม + ปุ่มเริ่มเกม -->
+  <video id="character-video" class="home-bg" src=".VDO/female.mp4" autoplay muted loop playsinline></video>
+
+  <main class="home-layout">
+    <section class="home-menu">
+      <h1>ชื่อเกม</h1>
+      <button id="btn-start" class="btn-menu">เริ่มเกม</button>
+    </section>
+
+    <div class="gender-toggle" role="group" aria-label="เลือกเพศตัวละคร">
+      <button class="btn-gender active" data-character="female">หญิง</button>
+      <button class="btn-gender" data-character="male">ชาย</button>
+    </div>
+  </main>
+
+  <!-- เลือกเรื่องที่จะเล่น (แสดงหลังกดเริ่มเกม) -->
+  <div id="topic-panel" class="topic-panel hidden" role="dialog" aria-labelledby="topic-title">
+    <div class="topic-card">
+      <h2 id="topic-title">เลือกเรื่องที่จะเล่น · คณิตศาสตร์ ม.3</h2>
+      <div class="topic-terms">
+        <section>
+          <h3>เทอม 1</h3>
+          <div class="topic-list" data-term="1"></div>
+        </section>
+        <section>
+          <h3>เทอม 2</h3>
+          <div class="topic-list" data-term="2"></div>
+        </section>
+      </div>
+      <button class="btn-topic btn-topic-random" data-topic="random">🎲 สุ่มทุกเรื่อง</button>
+      <button id="topic-back" class="topic-back">← กลับ</button>
+    </div>
+  </div>
+
+  <script type="module" src="js/navigation.js"></script>
+</body>
+</html>

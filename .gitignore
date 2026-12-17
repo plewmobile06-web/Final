@@ -1,0 +1,9 @@
+# API key ห้ามขึ้น GitHub
+.env
+
+# ไฟล์ชั่วคราวของ Python
+__pycache__/
+
+# ตั้งค่าเฉพาะเครื่อง
+.claude/
+.vscode/
