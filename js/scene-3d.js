@@ -234,6 +234,7 @@ async function init() {
     actions[ANIMATIONS[i]] = mixer.clipAction(clip);
   });
 
+  thinkPeakTime = findHandPeakTime(actions.Think.getClip());
   controller = new CharacterController(root, mixer, actions, camera, renderer.domElement);
   papers = new PaperManager(scene, root);  questions.refill(levelForScore(score)); // ขอโจทย์ชุดแรกไว้ล่วงหน้า
   status.textContent = 'WASD = เดิน · คลิกขวาค้าง / Shift = วิ่ง · Space = กระโดด · เมาส์ = หันมุมมอง · กด Alt ค้าง = ใช้เมาส์';
@@ -245,6 +246,8 @@ let score = 0;
 let busy = false;        // กำลังหยิบกระดาษ / ตอบคำถามอยู่
 let nearPaper = null;    // กระดาษที่อยู่ใกล้พอจะคลิกเก็บได้
 let pickup = null;       // สถานะระหว่างเล่นท่าหยิบ (ใช้หาจังหวะที่มือแตะกระดาษ)
+let think = null;        // สถานะระหว่างท่าคิด (ค้างท่าไว้ตอนยกมือสูงสุด)
+let thinkPeakTime = 0;   // วินาทีในท่าคิดที่มือยกสูงสุด (คำนวณตอนโหลด)
 const questions = new QuestionService(selectedTopic()); // เรื่องที่เลือกในหน้าแรก
 const quiz = new QuizUI();
 const scoreEl = document.getElementById('score');
@@ -276,8 +279,12 @@ async function collectPaper(paper) {
   pickup = null;
   paper.visible = false;
 
+  // ท่าคิด: ค้างไว้ตอนยกมือสูงสุดจนกว่าจะตอบเสร็จ แล้วค่อยเล่นต่อจนเอามือลง
   controller.enterQuizView();
+  think = { held: false };
   const solved = await quiz.open(problem);
+  think = null;
+  await controller.finishThink();
   controller.exitQuizView();
 
   if (solved) {
@@ -333,6 +340,34 @@ function updatePickup(dt) {
   }
 }
 
+// หาวินาทีที่มือยกสูงสุดในท่า (จำลองท่าทีละเฟรมบนโมเดลจริงตอนโหลด)
+function findHandPeakTime(clip) {
+  const probe = new THREE.AnimationMixer(vrm.scene);
+  probe.clipAction(clip).play();
+  const hands = ['leftHand', 'rightHand'].map((name) => vrm.humanoid.getRawBoneNode(name));
+  const pos = new THREE.Vector3();
+  let best = { y: -Infinity, time: 0 };
+  for (let t = 0; t <= clip.duration; t += 1 / 30) {
+    probe.setTime(t);
+    vrm.humanoid.update(); // normalized -> raw bones
+    vrm.scene.updateMatrixWorld(true);
+    const y = Math.max(...hands.map((h) => h.getWorldPosition(pos).y));
+    if (y > best.y) best = { y, time: t };
+  }
+  probe.stopAllAction();
+  probe.uncacheRoot(vrm.scene);
+  return best.time;
+}
+
+// ระหว่างท่าคิด: เล่นจนถึงจังหวะที่มือยกสูงสุดแล้วค้างไว้
+function updateThink() {
+  if (think.held) return;
+  if (controller.actions.Think.time >= thinkPeakTime) {
+    controller.holdThink(thinkPeakTime);
+    think.held = true;
+  }
+}
+
 init().catch((err) => {
   console.error(err);
   status.textContent = `โหลดโมเดลไม่สำเร็จ: ${err.message}`;
@@ -350,6 +385,7 @@ renderer.setAnimationLoop(() => {
     pickupHint.classList.toggle('hidden', !nearPaper || busy);
   }
   if (pickup) updatePickup(dt);
+  if (think) updateThink();
   if (controller) groundFeet(dt);
   if (controller) {
     // ให้แสงแดด/เงาตามตัวละครไป

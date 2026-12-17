@@ -111,12 +111,38 @@ export class CharacterController {
     });
   }
 
-  // โหมดตอบคำถาม: ตัวละครหันหน้าเข้ากล้องและเล่นท่าคิดวนไป
+  // โหมดตอบคำถาม: ตัวละครหันหน้าเข้ากล้องและเล่นท่าคิด (เล่นครั้งเดียว จะถูกค้างไว้ตอนยกมือ)
   enterQuizView() {
     this.quizView = true;
     this.override = 'Think';
     this.facing = this.yaw + Math.PI;
+    const think = this.actions.Think;
+    think.setLoop(THREE.LoopOnce, 1);
+    think.clampWhenFinished = true;
+    think.paused = false;
+    if (this.current === 'Think') think.reset();
     this.play('Think');
+    this.thinkDone = new Promise((resolve) => {
+      const onFinished = (e) => {
+        if (e.action !== think) return;
+        this.mixer.removeEventListener('finished', onFinished);
+        resolve();
+      };
+      this.mixer.addEventListener('finished', onFinished);
+    });
+  }
+
+  // ค้างท่าคิดไว้ที่เวลา time (จังหวะที่ยกมือสูงสุด)
+  holdThink(time) {
+    const think = this.actions.Think;
+    think.time = time;
+    think.paused = true;
+  }
+
+  // ปล่อยท่าคิดให้เล่นต่อจนเอามือลง (รอไม่เกิน 3 วินาที)
+  finishThink() {
+    this.actions.Think.paused = false;
+    return Promise.race([this.thinkDone, new Promise((r) => setTimeout(r, 3000))]);
   }
 
   exitQuizView() {
