@@ -110,6 +110,55 @@ body.home {
   }
 }
 
+.home-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+/* ตารางสถิติ (index.html) */
+.stats-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.stats-table th,
+.stats-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+}
+
+.stats-table th:not(:first-child),
+.stats-table td:not(:first-child) {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.stats-table th {
+  background: #f4effc;
+}
+
+.stats-table small {
+  color: #888;
+}
+
+.stats-table .stats-term td {
+  padding-top: 14px;
+  color: #6b4fbb;
+  font-weight: bold;
+  border-bottom: 2px solid #e6dcf5;
+}
+
+.stats-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
 /* หน้าต่างเลือกเรื่อง (index.html) */
 .topic-panel {
   position: fixed;
@@ -305,6 +354,90 @@ body.home {
   right: 16px;
   left: auto;
   bottom: auto;
+}
+
+/* เวลาที่เหลือ (กลางบน) */
+.hud-timer {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 20px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-timer.warning {
+  background: rgba(198, 40, 40, 0.85);
+}
+
+/* หมดเวลา */
+.game-over {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.game-over.hidden {
+  display: none;
+}
+
+.game-over-card {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px;
+  border-radius: 12px;
+  background: #fff;
+  color: #111;
+  text-align: center;
+}
+
+.game-over-card h2 {
+  margin: 0;
+}
+
+.game-over-topic {
+  color: #5a3fa8;
+  font-weight: bold;
+}
+
+.game-over-score {
+  font-size: 1.4rem;
+}
+
+.game-over-score span {
+  font-size: 3.5rem;
+  font-weight: bold;
+}
+
+.game-over-compare {
+  color: #555;
+}
+
+.game-over-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.game-over-buttons .btn-menu {
+  width: auto;
+  text-decoration: none;
+  text-align: center;
 }
 
 /* หน้าต่างโจทย์ */

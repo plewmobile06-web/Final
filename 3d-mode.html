@@ -24,6 +24,21 @@
   <div id="score" class="hud hud-score">คะแนน 0</div>
   <div id="topic-hud" class="hud hud-topic"></div>
   <div id="pickup-hint" class="pickup-hint hidden">🖱️ คลิกซ้ายเพื่อเก็บกระดาษ</div>
+  <div id="timer" class="hud-timer">⏱ 5:00</div>
+
+  <!-- หมดเวลา: สรุปคะแนนรอบนี้เทียบกับครั้งที่แล้ว -->
+  <div id="game-over" class="game-over hidden">
+    <div class="game-over-card">
+      <h2>⏰ หมดเวลา!</h2>
+      <div id="game-over-topic" class="game-over-topic"></div>
+      <div class="game-over-score"><span id="game-over-score">0</span> คะแนน</div>
+      <div id="game-over-compare" class="game-over-compare"></div>
+      <div class="game-over-buttons">
+        <button id="btn-play-again" class="btn-menu">เล่นอีกครั้ง</button>
+        <a href="index.html" class="btn-menu">กลับหน้าหลัก</a>
+      </div>
+    </div>
+  </div>
 
   <!-- หน้าต่างโจทย์: เปิดเมื่อเดินชนกระดาษ -->
   <div id="quiz" class="quiz hidden">

@@ -13,7 +13,10 @@
   <main class="home-layout">
     <section class="home-menu">
       <h1>Mathematics</h1>
-      <button id="btn-start" class="btn-menu">เริ่มเกม</button>
+      <div class="home-buttons">
+        <button id="btn-start" class="btn-menu">เริ่มเกม</button>
+        <button id="btn-stats" class="btn-menu">📊 สถิติ</button>
+      </div>
     </section>
 
     <div class="gender-toggle" role="group" aria-label="เลือกเพศตัวละคร">
@@ -38,6 +41,28 @@
       </div>
       <button class="btn-topic btn-topic-random" data-topic="random">🎲 สุ่มทุกเรื่อง</button>
       <button id="topic-back" class="topic-back">← กลับ</button>
+    </div>
+  </div>
+
+  <!-- สถิติคะแนนของแต่ละเรื่อง (เก็บในเบราว์เซอร์เครื่องนี้) -->
+  <div id="stats-panel" class="topic-panel hidden" role="dialog" aria-labelledby="stats-title">
+    <div class="topic-card">
+      <h2 id="stats-title">📊 สถิติคะแนน</h2>
+      <table class="stats-table">
+        <thead>
+          <tr>
+            <th>เรื่อง</th>
+            <th>ครั้งล่าสุด</th>
+            <th>ดีที่สุด</th>
+            <th>เล่นไป</th>
+          </tr>
+        </thead>
+        <tbody id="stats-body"></tbody>
+      </table>
+      <div class="stats-actions">
+        <button id="stats-clear" class="topic-back">ล้างสถิติ</button>
+        <button id="stats-back" class="topic-back">← กลับ</button>
+      </div>
     </div>
   </div>
 

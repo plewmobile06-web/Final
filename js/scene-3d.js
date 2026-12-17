@@ -8,6 +8,7 @@ import { PaperManager } from './papers.js';
 import { QuizUI } from './quiz-ui.js';
 import { QuestionService, levelForScore } from './question-service.js';
 import { selectedTopic, topicName } from './topics.js';
+import { saveResult } from './stats.js';
 
 // ตัวละครที่เลือกจาก index.html ('female' | 'male')
 const character = localStorage.getItem('selectedCharacter') === 'male' ? 'male' : 'female';
@@ -15,6 +16,7 @@ const MODEL_PATH = `3D/${character}.vrm`;
 const ANIM_DIR = `3D/animations/${character}/`;
 const ANIMATIONS = ['Idle', 'Walking', 'Run', 'Jump', 'PickUp', 'Think'];
 const PICKUP_SPEED = 3; // เล่นท่าก้มเก็บกระดาษเร็วขึ้นกี่เท่า
+const GAME_SECONDS = 5 * 60; // เวลาต่อเกม
 
 const container = document.getElementById('scene-container');
 const status = document.getElementById('status');
@@ -238,7 +240,7 @@ async function init() {
   controller = new CharacterController(root, mixer, actions, camera, renderer.domElement);
   papers = new PaperManager(scene, root);  questions.refill(levelForScore(score)); // ขอโจทย์ชุดแรกไว้ล่วงหน้า
   status.textContent = 'WASD = เดิน · คลิกขวาค้าง / Shift = วิ่ง · Space = กระโดด · เมาส์ = หันมุมมอง · กด Alt ค้าง = ใช้เมาส์';
-}
+  startTimer();}
 
 // ---------- กระดาษโจทย์ ----------
 let papers = null;
@@ -256,8 +258,47 @@ const pickupHint = document.getElementById('pickup-hint');
 
 // คลิกซ้ายตอนอยู่ใกล้กระดาษ = เก็บกระดาษ
 document.addEventListener('mousedown', (e) => {
-  if (e.button === 0 && nearPaper && !busy) collectPaper(nearPaper);
+  if (e.button === 0 && nearPaper && !busy && !gameEnded) collectPaper(nearPaper);
 });
+
+// ---------- เวลา 5 นาทีต่อเกม ----------
+let endAt = null;        // เวลาที่เกมจะจบ (performance.now) เริ่มนับเมื่อโหลดเสร็จ
+let gameEnded = false;
+const timerEl = document.getElementById('timer');
+
+function startTimer() {
+  endAt = performance.now() + GAME_SECONDS * 1000;
+}
+
+function updateTimer() {
+  const left = Math.max(0, Math.ceil((endAt - performance.now()) / 1000));
+  timerEl.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  timerEl.classList.toggle('warning', left <= 30);
+  if (left === 0) endGame();
+}
+
+// หมดเวลา: หยุดเกม ปิดหน้าต่างโจทย์ (ข้อที่ค้างอยู่ไม่นับ) บันทึกสถิติ แล้วแสดงคะแนน
+function endGame() {
+  gameEnded = true;
+  quiz.close(false);
+  controller.setPaused(true);
+  pickupHint.classList.add('hidden');
+
+  const topic = questions.topic;
+  const result = saveResult(topic, score);
+  document.getElementById('game-over-topic').textContent = `เรื่อง: ${topicName(topic)}`;
+  document.getElementById('game-over-score').textContent = score;
+  let compare = 'เล่นเรื่องนี้ครั้งแรก';
+  if (result.previous !== null) {
+    const diff = score - result.previous;
+    compare = `ครั้งที่แล้ว ${result.previous} คะแนน (${diff > 0 ? `+${diff}` : diff === 0 ? 'เท่าเดิม' : diff})`;
+    compare += result.isBest ? ' · 🏆 สถิติใหม่!' : ` · ดีที่สุด ${result.best} คะแนน`;
+  }
+  document.getElementById('game-over-compare').textContent = compare;
+  document.getElementById('game-over').classList.remove('hidden');
+}
+
+document.getElementById('btn-play-again').addEventListener('click', () => window.location.reload());
 
 // เก็บกระดาษ: ท่าหยิบ -> ท่าคิด (หันหน้าเข้ากล้อง) -> ตอบคำถาม
 // ตอบถูก = ได้คะแนน กระดาษหาย และมีใบใหม่โผล่ที่อื่น / ปิดไปก่อน = คืนกระดาษที่เดิม
@@ -278,6 +319,7 @@ async function collectPaper(paper) {
   if (!pickup.grabbed) papers.attachToHand(paper, pickup.lowHand);
   pickup = null;
   paper.visible = false;
+  if (gameEnded) return; // หมดเวลาระหว่างก้มเก็บ
 
   // ท่าคิด: ค้างไว้ตอนยกมือสูงสุดจนกว่าจะตอบเสร็จ แล้วค่อยเล่นต่อจนเอามือลง
   controller.enterQuizView();
@@ -287,6 +329,7 @@ async function collectPaper(paper) {
   await controller.finishThink();
   controller.exitQuizView();
 
+  if (gameEnded) return; // หมดเวลาระหว่างตอบ: ไม่นับข้อนี้ และไม่ให้กลับมาเดินได้
   if (solved) {
     score++;
     scoreEl.textContent = `คะแนน ${score}`;
@@ -386,6 +429,7 @@ renderer.setAnimationLoop(() => {
   }
   if (pickup) updatePickup(dt);
   if (think) updateThink();
+  if (endAt && !gameEnded) updateTimer();
   if (controller) groundFeet(dt);
   if (controller) {
     // ให้แสงแดด/เงาตามตัวละครไป

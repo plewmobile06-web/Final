@@ -1,5 +1,6 @@
 // จัดการปุ่มกดเริ่มเกม / เลือกเพศตัวละคร / เลือกเรื่องโจทย์ / เปลี่ยนหน้าไป 3d-mode.html
-import { TOPICS } from './topics.js';
+import { TOPICS, RANDOM_TOPIC } from './topics.js';
+import { loadStats, clearStats } from './stats.js';
 
 // index.html: สลับวิดีโอตามเพศที่เลือก แล้วเก็บค่าไว้ให้หน้า 3D ใช้
 const video = document.getElementById('character-video');
@@ -40,7 +41,55 @@ if (topicPanel) {
   document.getElementById('btn-start').addEventListener('click', () => topicPanel.classList.remove('hidden'));
   document.getElementById('topic-back').addEventListener('click', () => topicPanel.classList.add('hidden'));
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') topicPanel.classList.add('hidden');
+    if (e.key === 'Escape') {
+      topicPanel.classList.add('hidden');
+      statsPanel?.classList.add('hidden');
+    }
+  });
+}
+
+// index.html: ปุ่มสถิติ -> ตารางคะแนนครั้งล่าสุด / ดีที่สุด ของแต่ละเรื่อง
+const statsPanel = document.getElementById('stats-panel');
+if (statsPanel) {
+  const body = document.getElementById('stats-body');
+  const formatDate = (iso) => new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  const renderStats = () => {
+    const stats = loadStats();
+    body.replaceChildren();
+    for (const [label, topics] of [['เทอม 1', TOPICS.filter((t) => t.term === 1)], ['เทอม 2', TOPICS.filter((t) => t.term === 2)], ['สุ่ม', [RANDOM_TOPIC]]]) {
+      const header = body.insertRow();
+      header.className = 'stats-term';
+      const cell = header.insertCell();
+      cell.colSpan = 4;
+      cell.textContent = label;
+      for (const topic of topics) {
+        const s = stats[topic.id];
+        const row = body.insertRow();
+        row.insertCell().textContent = topic.name;
+        const last = row.insertCell();
+        last.textContent = s ? `${s.last.score} คะแนน` : '–';
+        if (s) {
+          const date = document.createElement('small');
+          date.textContent = formatDate(s.last.date);
+          last.append(document.createElement('br'), date);
+        }
+        row.insertCell().textContent = s ? `${s.best}` : '–';
+        row.insertCell().textContent = s ? `${s.plays} ครั้ง` : '–';
+      }
+    }
+  };
+
+  document.getElementById('btn-stats').addEventListener('click', () => {
+    renderStats();
+    statsPanel.classList.remove('hidden');
+  });
+  document.getElementById('stats-back').addEventListener('click', () => statsPanel.classList.add('hidden'));
+  document.getElementById('stats-clear').addEventListener('click', () => {
+    if (confirm('ล้างสถิติทั้งหมด? ลบแล้วกู้คืนไม่ได้')) {
+      clearStats();
+      renderStats();
+    }
   });
 }
 
